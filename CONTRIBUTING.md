@@ -47,7 +47,7 @@ If applicable, add screenshots or paste error messages.
 **Environment:**
  - OS: [e.g., Windows 11]
  - PowerShell Version: [e.g., 7.4]
- - Module Versions: [Run `Get-Module Microsoft.Graph* -ListAvailable`]
+ - Module Versions: [Run `Get-Module ExchangeOnlineManagement -ListAvailable`]
 
 **Additional context**
 Any other context about the problem.
@@ -82,14 +82,12 @@ Unsure where to begin? Look for issues tagged with:
 
 1. **Fork and Clone**
    ```powershell
-   git clone https://github.com/your-username/Set-OutOfOffice.git
+   git clone https://github.com/<your-username>/Set-OutOfOffice.git
    cd Set-OutOfOffice
    ```
 
 2. **Install Required Modules**
    ```powershell
-   Install-Module Microsoft.Graph.Users.Actions -Scope CurrentUser
-   Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
    Install-Module ExchangeOnlineManagement -Scope CurrentUser
    ```
 
@@ -168,7 +166,7 @@ Unsure where to begin? Look for issues tagged with:
 6. **Write Meaningful Comments**
    ```powershell
    # Good: Explains WHY
-   # Convert to UTC because Graph API requires ISO 8601 format
+   # Convert to UTC because the target API expects ISO 8601 times
    $startTimeISO = $StartTime.ToUniversalTime()
    
    # Bad: States the obvious
@@ -223,7 +221,7 @@ Before submitting:
 feat: Add support for HTML formatted OOO messages
 
 - Allow users to enter HTML tags in messages
-- Preserve formatting when sending to Graph API
+- Preserve formatting when sending to Exchange Online
 - Add validation for basic HTML syntax
 
 Closes #42
