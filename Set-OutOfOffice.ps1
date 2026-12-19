@@ -34,8 +34,10 @@ function Get-CleanMailboxList {
 function ConvertTo-HtmlMessage {
     param([string]$PlainText)
     
-    # Replace line breaks with HTML breaks
-    $htmlMessage = $PlainText -replace "`r`n", "<br>" -replace "`n", "<br>"
+    # Encode &, <, > and quotes so the text cannot break or inject HTML,
+    # then replace line breaks with HTML breaks
+    $encoded = [System.Net.WebUtility]::HtmlEncode($PlainText)
+    $htmlMessage = $encoded -replace "`r`n", "<br>" -replace "`n", "<br>"
     
     # Wrap in basic HTML structure
     $htmlMessage = @"
@@ -58,10 +60,12 @@ function Get-DateTime {
     do {
         Write-Host "`n$Prompt" -ForegroundColor Cyan
         Write-Host "Format: DD/MM/YYYY HH:MM AM/PM (e.g., 25/12/2024 09:00 AM)" -ForegroundColor Gray
-        $input = Read-Host "Enter date and time"
+        # $input is a PowerShell automatic variable, so use another name
+        $userInput = Read-Host "Enter date and time"
         
         try {
-            $dateTime = [DateTime]::ParseExact($input, 'dd/MM/yyyy hh:mm tt', $null)
+            # Invariant culture so AM/PM parses on any Windows region setting
+            $dateTime = [DateTime]::ParseExact($userInput.Trim(), 'dd/MM/yyyy hh:mm tt', [System.Globalization.CultureInfo]::InvariantCulture)
             $valid = $true
         }
         catch {
@@ -146,7 +150,7 @@ catch {
             Write-Host "[WARNING] Exchange connection failed in automated mode - continuing" -ForegroundColor Yellow
         } else {
             Write-Host "[FAILED] Exchange Online connection failed after retry: $_" -ForegroundColor Red
-            exit
+            exit 1
         }
     }
 }
@@ -165,12 +169,13 @@ do {
     }
 } while ($line)
 
-$mailboxList = Get-CleanMailboxList -RawInput ($rawMailboxInput -join "`n")
+# Force an array: with a single address, [0] would otherwise return its first character
+$mailboxList = @(Get-CleanMailboxList -RawInput ($rawMailboxInput -join "`n"))
 
 if ($mailboxList.Count -eq 0) {
     Write-Host "`n[ERROR] No valid email addresses found!" -ForegroundColor Red
     Disconnect-ExchangeOnline -Confirm:$false -ErrorAction SilentlyContinue | Out-Null
-    exit
+    exit 1
 }
 
 # Step 2: Get start date/time
@@ -186,7 +191,7 @@ $endDateTime = Get-DateTime -Prompt "Enter END date and time"
 if ($endDateTime -le $startDateTime) {
     Write-Host "`n[ERROR] End date/time must be after start date/time!" -ForegroundColor Red
     Disconnect-ExchangeOnline -Confirm:$false -ErrorAction SilentlyContinue | Out-Null
-    exit
+    exit 1
 }
 
 # Step 4: Get OOO message
@@ -248,7 +253,7 @@ $testResult = Set-MailboxOOO -Mailbox $testMailbox -StartTime $startDateTime -En
 if (-not $testResult) {
     Write-Host "`n[FAILED] Test failed. Please check the error and try again." -ForegroundColor Red
     Disconnect-ExchangeOnline -Confirm:$false -ErrorAction SilentlyContinue | Out-Null
-    exit
+    exit 1
 }
 
 # Confirm to proceed with remaining mailboxes

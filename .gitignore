@@ -1,0 +1,9 @@
+# Windows / editor
+Thumbs.db
+.vscode/
+
+# Never commit mailbox lists or logs
+*.log
+*.csv
+*.txt
+*.xlsx
