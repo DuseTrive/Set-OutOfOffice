@@ -1,292 +1,110 @@
-# Set-Out Of Office 🏖️
+<p align="center">
+  <img src="docs/assets/header.gif" alt="Set-OutOfOffice" width="900">
+</p>
 
-Are you an IT admin frustrated with setting up Out of Office notifications one mailbox at a time? 😤
-Want a tool that lets you set Out of Office notifications in bulk across multiple users?
-Here it is — your bulk Out of Office automation tool 🚀
-Configure automatic replies for multiple mailboxes in one go using PowerShell and Microsoft Graph.
+<p align="center">
+  <img src="https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white" alt="PowerShell 5.1+">
+  <img src="https://img.shields.io/badge/Exchange%20Online-ExchangeOnlineManagement-0078D4" alt="Exchange Online">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
+</p>
 
-![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Microsoft Graph](https://img.shields.io/badge/Microsoft%20Graph-API-orange)
+# Set-OutOfOffice
 
-![GIF](https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGRidXowOHgwaTd5bmtjZmVmeHkxYnY4N2twNGVpcmEyMmRpMGRtMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/PCvSmNGvDmCJlo5jyG/giphy.gif)
+Setting out-of-office replies one mailbox at a time is slow. This interactive
+PowerShell script sets the **same scheduled automatic reply on many Exchange
+Online mailboxes** in one run. It tries the first mailbox, lets you check it,
+and only then does the rest.
 
-## Features
+<p align="center">
+  <img src="docs/assets/usage.gif" alt="Running Set-OutOfOffice.ps1" width="760">
+</p>
 
-- ✅ **Bulk Configuration** - Set OOO for multiple mailboxes simultaneously
-- 🔒 **Safe Testing** - Tests with the first mailbox before applying to all
-- 📅 **Flexible Scheduling** - Custom start and end dates with time zones
-- 💬 **Multi-line Messages** - Support for formatted automatic reply messages
-- ✨ **Interactive UI** - User-friendly prompts with visual feedback
-- 🔍 **Email Validation** - Automatic cleaning and validation of email addresses
-- 📊 **Progress Tracking** - Real-time feedback on success/failure status
+## What it does
 
-## Prerequisites
+1. Installs the **ExchangeOnlineManagement** module for the current user if it is missing.
+2. Connects to Exchange Online (interactive sign-in; if that fails it asks for credentials and retries).
+3. Asks you to paste email addresses, one per line, ending with an empty line. Invalid lines and duplicates are dropped.
+4. Asks for the start and end time in `DD/MM/YYYY HH:MM AM/PM` format (for example `24/12/2026 09:00 AM`). The end must be after the start.
+5. Asks for the message, ending with an empty line. Line breaks are kept.
+6. Shows a summary and asks you to confirm.
+7. Sets the reply on the **first** mailbox only and asks you to check it.
+8. On your second confirmation, sets the rest and prints how many succeeded and failed.
+9. Disconnects from Exchange Online.
 
-- **PowerShell 5.1** or higher
-- **Microsoft 365** tenant with Exchange Online
-- **Administrator permissions** for mailbox settings
-- **Required PowerShell Modules** (auto-installed by script):
-  - Microsoft.Graph.Users.Actions
-  - Microsoft.Graph.Authentication
-  - ExchangeOnlineManagement
+Each mailbox gets `Set-MailboxAutoReplyConfiguration` with
+`-AutoReplyState Scheduled`, the same internal and external message, and
+`-ExternalAudience All`. Times are in the time zone of the computer running
+the script.
 
-## Installation
+## Requirements
 
-### Option 1: Clone the Repository
-```powershell
-git clone https://github.com/yourusername/Set-OutOfOffice.git
-cd Set-OutOfOffice
-```
+- Windows PowerShell 5.1 or PowerShell 7
+- Exchange Online, with a role that can change other users' auto-reply settings (for example Exchange Administrator or Recipient Management)
+- `ExchangeOnlineManagement` module (installed automatically if missing, or install it yourself):
 
-### Option 2: Download Script Directly
-Download `Set-OutOfOffice.ps1` and save it to your preferred location.
-
-## Usage
-
-### Running the Script
-
-1. **Open PowerShell** as Administrator (recommended)
-2. **Navigate to the script directory**
-   ```powershell
-   cd C:\Path\To\Set-OutOfOffice
-   ```
-3. **Run the script**
-   ```powershell
-   .\Set-OutOfOffice.ps1
-   ```
-
-![Script Launch](./assets/01-launch.gif)
-
-### Step-by-Step Guide
-
-#### Step 1: Authentication
-The script will automatically connect to Microsoft Graph and prompt for authentication.
-
-![Authentication](./assets/02-authentication.gif)
-
-**Required Permissions:**
-- MailboxSettings.ReadWrite
-- User.ReadWrite.All
-
-#### Step 2: Enter Mailboxes
-Paste your list of email addresses (one per line or separated by spaces/commas). Press **Enter twice** when finished.
-
-```
-user1@company.com
-user2@company.com
-user3@company.com
-
-```
-
-![Mailbox Input](./assets/03-mailbox-input.gif)
-
-**Supported Formats:**
-- One email per line
-- Comma-separated
-- Space-separated
-- Mixed formats (script automatically cleans input)
-
-#### Step 3: Set Schedule
-Enter start and end dates/times for the Out of Office period.
-
-**Format:** `DD/MM/YYYY HH:MM AM/PM`
-
-**Example:**
-```
-Start: 23/12/2024 05:00 PM
-End:   02/01/2025 09:00 AM
-```
-
-![Schedule Configuration](./assets/04-schedule.gif)
-
-#### Step 4: Compose OOO Message
-Enter your automatic reply message. Press **Enter twice** when finished.
-
-**Example:**
-```
-Thank you for your email.
-
-I am currently out of the office and will respond to your message when I return on January 2nd, 2025.
-
-For urgent matters, please contact support@company.com.
-
-Best regards
-
-```
-
-![Message Composition](./assets/05-message.gif)
-
-**Tips:**
-- Use blank lines for formatting
-- HTML formatting is preserved
-- Same message applies to internal and external recipients
-
-#### Step 5: Review and Confirm
-The script displays a summary of your configuration:
-
-![Configuration Summary](./assets/06-summary.gif)
-
-- Number of mailboxes
-- Schedule details
-- Duration calculation
-- Message preview
-
-Type **Y** to proceed or **N** to cancel.
-
-#### Step 6: Test Mailbox
-The script processes the **first mailbox** as a test:
-
-![Test Mailbox](./assets/07-test.gif)
-
-**Verify** the OOO settings in Outlook for this mailbox, then confirm to proceed with remaining mailboxes.
-
-#### Step 7: Bulk Processing
-Once confirmed, the script processes all remaining mailboxes:
-
-![Bulk Processing](./assets/08-processing.gif)
-
-**Progress Indicators:**
-- ✓ Green checkmarks for successful configurations
-- ✗ Red crosses for failures with error details
-
-## Examples
-
-### Example 1: Single Day Off
-```
-Start: 24/12/2024 12:00 AM
-End:   24/12/2024 11:59 PM
-Message: "I am out of office today. I will respond tomorrow."
-```
-
-### Example 2: Extended Leave
-```
-Start: 20/12/2024 05:00 PM
-End:   06/01/2025 09:00 AM
-Message: "I am on extended leave until January 6th. For urgent matters, contact my manager at manager@company.com."
-```
-
-### Example 3: Conference/Training
-```
-Start: 15/01/2025 08:00 AM
-End:   17/01/2025 05:00 PM
-Message: "I am attending a conference and may have limited email access. I will respond to your email as soon as possible."
-```
-
-## Troubleshooting
-
-### Authentication Errors
-**Issue:** Failed to connect to Microsoft Graph
-
-**Solutions:**
-- Ensure you have Global Admin or Exchange Admin privileges
-- Check your internet connection
-- Try disconnecting and reconnecting: `Disconnect-MgGraph`
-
-### Permission Errors
-**Issue:** Insufficient privileges to access mailbox settings
-
-**Solutions:**
-- Verify you have MailboxSettings.ReadWrite permissions
-- Check Azure AD role assignments
-- Ensure the target mailboxes are in your administrative scope
-
-### Module Installation Errors
-**Issue:** Unable to install required modules
-
-**Solutions:**
-- Run PowerShell as Administrator
-- Set execution policy: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`
-- Manually install modules:
   ```powershell
-  Install-Module Microsoft.Graph.Users.Actions -Scope CurrentUser
-  Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
   Install-Module ExchangeOnlineManagement -Scope CurrentUser
   ```
 
-### Date Format Errors
-**Issue:** Invalid date format entered
+## Usage
 
-**Solution:** Use exactly this format: `DD/MM/YYYY HH:MM AM/PM`
-- Example: `25/12/2024 09:00 AM` ✓
-- Not: `12/25/2024` or `25-12-2024` ✗
-
-## Technical Details
-
-### How It Works
-
-1. **Module Check** - Verifies and installs required PowerShell modules
-2. **Authentication** - Connects to Microsoft Graph with appropriate scopes
-3. **Input Validation** - Cleans and validates email addresses using regex
-4. **Date Parsing** - Converts user input to UTC for API compatibility
-5. **Graph API Call** - Uses `Update-MgUserMailboxSetting` cmdlet
-6. **Error Handling** - Captures and displays detailed error messages
-
-### API Endpoint
-The script uses the Microsoft Graph API endpoint:
-```
-PATCH /users/{userId}/mailboxSettings
+```powershell
+git clone https://github.com/DuseTrive/Set-OutOfOffice.git
+cd Set-OutOfOffice
+.\Set-OutOfOffice.ps1
 ```
 
-### Data Format
-Automatic replies are configured in JSON format:
-```json
-{
-  "status": "scheduled",
-  "scheduledStartDateTime": {
-    "dateTime": "2024-12-23T09:00:00.000Z",
-    "timeZone": "UTC"
-  },
-  "scheduledEndDateTime": {
-    "dateTime": "2025-01-02T01:00:00.000Z",
-    "timeZone": "UTC"
-  },
-  "internalReplyMessage": "Your message here",
-  "externalReplyMessage": "Your message here"
-}
+The script has no parameters. Example answers to its prompts:
+
+| Prompt | Example |
+|--------|---------|
+| Mailboxes | `user1@contoso.com`, `user2@contoso.com` (one per line, then an empty line) |
+| Start | `20/12/2026 05:00 PM` |
+| End | `06/01/2027 09:00 AM` |
+| Message | `I am on leave until 6 January. For urgent matters please contact helpdesk@contoso.com.` (then an empty line) |
+
+Setting the environment variable `AUTOMATED_EXECUTION=true` skips the
+credential prompt on the retry and carries on if the connection still fails.
+The script is still interactive in that mode.
+
+The script exits with code 1 if it cannot connect, finds no valid address,
+gets an end time before the start, or the test mailbox fails.
+
+## Notes and limits
+
+- The message is HTML-encoded and line breaks become `<br>`, so you type plain text.
+- A message cannot contain a blank line, because an empty line ends the input.
+- Addresses must be one per line; comma-separated lists are not split.
+- Dates are parsed the same way on every Windows region setting.
+
+## Troubleshooting
+
+| Problem | Try |
+|---------|-----|
+| Connection fails | Check your admin role and that `Connect-ExchangeOnline` works on its own |
+| "Invalid format" for a date | Use exactly `DD/MM/YYYY HH:MM AM/PM` with a two-digit hour, such as `09:00 AM` |
+| A mailbox fails | Check the address exists and is in your admin scope; the error is printed beside it |
+| Scripts are blocked | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+
+## Security notes
+
+- No credentials are stored. Sign-in is handled by `Connect-ExchangeOnline`.
+- The script installs a module from the PowerShell Gallery if it is missing; install it yourself first if your policy requires it.
+- Changes are recorded in the Microsoft 365 audit log as your admin account.
+
+## Project layout
+
+```
+Set-OutOfOffice.ps1   The script
+CONTRIBUTING.md       How to contribute
+docs/assets/          README images
 ```
 
-## Security Considerations
+## Testing
 
-- Script requires **administrative consent** for Graph API permissions
-- **Credentials are never stored** - handled by Microsoft.Graph.Authentication
-- **Audit logs** are maintained in Microsoft 365 Admin Center
-- Consider using **Azure AD Privileged Identity Management** for just-in-time access
+There are no automated tests. Try it with a test mailbox first; the script's
+own first-mailbox check is there for the same reason.
 
-## Contributing
+## Contributing and licence
 
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- Built with [Microsoft Graph PowerShell SDK](https://github.com/microsoftgraph/msgraph-sdk-powershell)
-- Inspired by the need for efficient bulk mailbox management
-
-## Support
-
-If you encounter any issues or have questions:
-- 🐛 [Open an issue](https://github.com/yourusername/Set-OutOfOffice/issues)
-- 💬 [Start a discussion](https://github.com/yourusername/Set-OutOfOffice/discussions)
-
-## Changelog
-
-### Version 1.0.0 (Initial Release)
-- Interactive mailbox configuration
-- Scheduled OOO with custom date ranges
-- Test-first approach for safety
-- Multi-line message support
-- Comprehensive error handling
-
----
-
-**Made with ❤️ for IT Administrators**
+See [CONTRIBUTING.md](CONTRIBUTING.md). MIT licence, see [LICENSE](LICENSE).
